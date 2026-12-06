@@ -1,1 +1,17 @@
-[object Object]
+# Secrets et configuration locale
+.env
+
+# Pages publiées par le workflow (contenu généré, jamais committé),
+# sauf la page d'attente statique servie avant la première publication
+site/www/*
+!site/www/index.html
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+uv.lock
+
+# Divers
+*.log
+.DS_Store

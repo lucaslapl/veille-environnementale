@@ -1,1 +1,47 @@
-[object Object]
+/* Sobriété : polices système, aucune image, aucun framework. ~2 Ko. */
+:root {
+  --bg: #fdfdf9;
+  --fg: #1c2321;
+  --muted: #5c6761;
+  --accent: #2d6a4f;
+  --card: #f2f5f0;
+  --line: #dfe5de;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #14181a; --fg: #e8ebe7; --muted: #9aa5a0;
+          --accent: #74c69d; --card: #1c2225; --line: #2a3235; }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0 auto;
+  padding: 1rem;
+  max-width: 40rem;
+  background: var(--bg);
+  color: var(--fg);
+  font: 1.05rem/1.65 system-ui, "Segoe UI", Roboto, sans-serif;
+}
+header h1 { margin: 0 0 .2rem; font-size: 1.5rem; color: var(--accent); }
+.baseline { margin: 0 0 1.5rem; color: var(--muted); font-size: .95rem; }
+nav a { margin-right: .8rem; color: var(--accent); text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  padding: 1rem 1.2rem;
+  margin-bottom: 1rem;
+}
+.card h2 { margin: .3rem 0; font-size: 1.15rem; }
+.meta { margin: 0; font-size: .85rem; color: var(--muted); }
+.tag {
+  display: inline-block;
+  padding: 0 .45rem;
+  border-radius: 1rem;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: .75rem;
+}
+.source { font-size: .85rem; color: var(--muted); }
+a { color: var(--accent); }
+footer { margin-top: 2rem; font-size: .85rem; color: var(--muted);
+         border-top: 1px solid var(--line); padding-top: 1rem; }

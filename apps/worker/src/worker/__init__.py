@@ -1,1 +1,1 @@
-[object Object]
+"""Worker du projet Veille Environnement."""

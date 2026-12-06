@@ -1,1 +1,1 @@
-[object Object]
+"""Workflows du worker."""

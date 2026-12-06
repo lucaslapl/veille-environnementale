@@ -1,1 +1,5 @@
-[object Object]
+User-agent: *
+Allow: /
+Disallow: /endpoint.php
+
+Sitemap: http://localhost:8080/sitemap.xml

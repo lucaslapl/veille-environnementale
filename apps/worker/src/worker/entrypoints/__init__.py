@@ -1,1 +1,1 @@
-[object Object]
+"""Points d entree du worker."""

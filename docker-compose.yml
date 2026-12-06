@@ -1,1 +1,34 @@
-[object Object]
+services:
+  worker:
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+    # Toutes les variables passent par .env, jamais en dur dans le repo.
+    env_file: .env
+    environment:
+      # Identifiant stable du déploiement local, requis par le SDK Workflows v4
+      DEPLOYMENT_NAME: veille-environnement-local
+    # Aucun port publié : le worker n'est joignable que depuis le réseau
+    # interne de compose (il atteint le site via http://web/endpoint.php).
+    restart: unless-stopped
+
+  web:
+    image: php:8-apache
+    # Docroot = site/www (volume) ; endpoint.php, style.css et robots.txt
+    # sont montés à la racine du docroot.
+    ports:
+      # Uniquement localhost : rien n'est exposé au-delà de 127.0.0.1.
+      - "127.0.0.1:8080:80"
+    environment:
+      PUBLISH_TOKEN: ${PUBLISH_TOKEN:?PUBLISH_TOKEN manquant dans .env}
+    volumes:
+      - ./site/www:/var/www/html
+      - ./site/endpoint.php:/var/www/html/endpoint.php:ro
+      - ./site/style.css:/var/www/html/style.css:ro
+      - ./site/robots.txt:/var/www/html/robots.txt:ro
+    # Le conteneur démarre en root : on rend le docroot accessible en
+    # écriture à www-data (Apache) avant de lancer Apache.
+    command: >
+      sh -c "chown -R www-data:www-data /var/www/html 2>/dev/null || true;
+      exec docker-php-entrypoint apache2-foreground"
+    restart: unless-stopped
