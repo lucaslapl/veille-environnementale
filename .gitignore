@@ -10,7 +10,6 @@ site/www/*
 __pycache__/
 *.pyc
 .venv/
-uv.lock
 
 # Divers
 *.log

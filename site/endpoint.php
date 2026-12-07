@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); exit; }
 $raw  = file_get_contents('php://input');
 $body = json_decode($raw, true);
 $publishToken = getenv('PUBLISH_TOKEN');
-if (!is_array($body) || $publishToken === false || ($body['token'] ?? '') !== $publishToken) {
+if (!is_array($body) || $publishToken === false || !hash_equals($publishToken, (string) ($body['token'] ?? ''))) {
     http_response_code(403);
     echo json_encode(['ok' => false, 'error' => 'forbidden']);
     exit;
