@@ -5,6 +5,13 @@ Changements notables du projet. Format Keep a Changelog
 (https://semver.org/lang/fr/) : le projet reste en 0.x.x jusqu'à la mise en
 production, puis fige la 1.0.0.
 
+## [Non publié]
+
+### Corrigé
+
+- La CI installe ses outils Python via setup-python et pip au lieu d'uvx,
+  qui échouait sur le runner GitHub.
+
 ## [0.1.0] - 2026-12-07
 
 ### Ajouté
