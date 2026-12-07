@@ -27,19 +27,20 @@ from pydantic import BaseModel
 
 import mistralai.workflows as workflows
 
+from worker.workflows.themes import THEMES, group_by_theme, slugify
+
 # Le client Mistral est créé à l'intérieur des activités (voir _mistral_client) :
 # au niveau module, son import tirerait urllib.request dans le bac à sable de
 # déterminisme Temporal et le workflow ne validerait pas au démarrage du worker.
 
 MODEL = "mistral-small-latest"
-THEMES = ["climat", "biodiversité", "énergie", "pollution", "agriculture", "eau"]
 
 
 class VeilleInput(BaseModel):
     """Entrée du workflow. Le cron horaire passe {} ; le cron quotidien
     passe {"run_discovery": true}."""
     run_discovery: bool = False
-    max_items: int = 12
+    max_items: int = 24
 
 
 # ---------------------------------------------------------------- activities
@@ -61,10 +62,10 @@ async def fetch_rss() -> list[dict]:
     for src in sources:
         try:
             parsed = feedparser.parse(src["feed"])
-            # 3 items par flux : avec 10 sources, le lot envoyé au modèle (plafonné
-            # à 30 après déduplication) couvre toutes les sources au lieu d'être
+            # 5 items par flux : avec 10 sources, le lot envoyé au modèle (plafonné
+            # à 60 après déduplication) couvre toutes les sources au lieu d'être
             # rempli par les premières de la liste.
-            for e in parsed.entries[:3]:
+            for e in parsed.entries[:5]:
                 summary = getattr(e, "summary", "")[:1200]
                 items.append({
                     "source_name": src["name"],
@@ -90,7 +91,7 @@ async def discover_news() -> list[dict]:
         '[{"title": "...", "facts": "...", "source_name": "média", '
         '"source_url": "https://..."}]. '
         "Chaque fait DOIT venir d'une source que tu cites par URL exacte. "
-        "Maximum 5 éléments, sans doublon d'URL."
+        "Maximum 8 éléments, sans doublon d'URL."
     )
     client = _mistral_client()
     try:
@@ -128,7 +129,7 @@ async def select_and_summarize(items: list[dict], max_items: int) -> list[dict]:
         seen_urls.add(u)
         seen_titles.add(t)
         dedup.append(it)
-    dedup = dedup[:30]
+    dedup = dedup[:60]
 
     batch = json.dumps(dedup, ensure_ascii=False)
     sys_prompt = (
@@ -175,23 +176,40 @@ async def render_page(articles: list[dict]) -> dict:
     matomo_url = os.environ["MATOMO_URL"].rstrip("/")
     matomo_id = os.environ["MATOMO_ID"]
 
-    blocks, jsonld_items = [], []
+    jsonld_items = []
     for i, a in enumerate(articles, start=1):
-        t, s, u = (html.escape(a.get(k, "")) for k in ("title", "summary", "source_url"))
-        media = html.escape(a.get("source_name", "source"))
-        theme = a.get("theme", "climat")
-        blocks.append(
-            f'<article class="card">\n'
-            f'  <p class="meta"><span class="tag tag-{theme}">{theme}</span>'
-            f' <time datetime="{date_iso}">{date_iso}</time></p>\n'
-            f"  <h2>{t}</h2>\n"
-            f"  <p>{s}</p>\n"
-            f'  <p class="source">Source : <a href="{u}" rel="noopener">{media}</a></p>\n'
-            f"</article>"
-        )
+        t = html.escape(a.get("title", ""))
+        u = html.escape(a.get("source_url", ""))
         jsonld_items.append(
             '{"@type":"NewsArticle","position":%d,"headline":"%s","isBasedOn":"%s",'
             '"datePublished":"%s"}' % (i, t.replace('"', "'"), u, date_iso)
+        )
+
+    groupes = group_by_theme(articles)
+    sommaire = " ".join(
+        f'<a href="#{slugify(theme)}">{html.escape(theme)}</a>'
+        for theme, _ in groupes
+    )
+    sections = []
+    for theme, arts in groupes:
+        cards = []
+        for a in arts:
+            t, s, u = (html.escape(a.get(k, "")) for k in ("title", "summary", "source_url"))
+            media = html.escape(a.get("source_name", "source"))
+            cards.append(
+                f'<article class="card">\n'
+                f'  <p class="meta"><span class="tag tag-{theme}">{theme}</span>'
+                f' <time datetime="{date_iso}">{date_iso}</time></p>\n'
+                f"  <h2>{t}</h2>\n"
+                f"  <p>{s}</p>\n"
+                f'  <p class="source">Source : <a href="{u}" rel="noopener">{media}</a></p>\n'
+                f"</article>"
+            )
+        sections.append(
+            f'<section class="theme" id="{slugify(theme)}">\n'
+            f'  <h2 class="theme-title">{html.escape(theme)}</h2>\n'
+            + "\n".join(cards) +
+            "\n</section>"
         )
 
     description = f"{len(articles)} résumés de l'actualité environnementale du {date_iso} : climat, biodiversité, énergie, pollution. Sources citées."
@@ -217,7 +235,8 @@ async def render_page(articles: list[dict]) -> dict:
   <p class="baseline">L'actualité environnementale, résumée chaque jour. Sources citées.</p>
 </header>
 <main>
-{''.join(blocks)}
+<nav class="sommaire">{sommaire}</nav>
+{''.join(sections)}
 </main>
 <footer>
   <p>Ce site est généré automatiquement chaque jour à l'aide de modèles de

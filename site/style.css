@@ -24,6 +24,14 @@ header h1 { margin: 0 0 .2rem; font-size: 1.5rem; color: var(--accent); }
 .baseline { margin: 0 0 1.5rem; color: var(--muted); font-size: .95rem; }
 nav a { margin-right: .8rem; color: var(--accent); text-decoration: none; }
 nav a:hover { text-decoration: underline; }
+.sommaire { margin-bottom: 1.2rem; font-size: .95rem; }
+.theme-title {
+  margin: 1.6rem 0 .8rem;
+  font-size: 1.2rem;
+  color: var(--accent);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: .25rem;
+}
 .card {
   background: var(--card);
   border: 1px solid var(--line);

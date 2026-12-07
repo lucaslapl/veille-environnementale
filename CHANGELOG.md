@@ -7,6 +7,16 @@ production, puis fige la 1.0.0.
 
 ## [Non publié]
 
+### Ajouté
+
+- Les articles de la page du jour sont regroupés par thème (climat,
+  biodiversité, énergie, pollution, agriculture, eau) : une section par
+  catégorie avec un sommaire à ancres en tête de page.
+- Collecte élargie : 5 items par flux RSS, plafond de déduplication à 60,
+  jusqu'à 24 articles publiés par jour (max_items), 8 résultats de
+  découverte web.
+- tests/test_themes.py : tests hors-ligne du groupement par thème.
+
 ### Corrigé
 
 - La CI installe ses outils Python via setup-python et pip au lieu d'uvx,
