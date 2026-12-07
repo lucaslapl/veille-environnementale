@@ -54,7 +54,14 @@ jobs:
       - name: Tests (budgets de sobriété, structure du changelog)
         run: |
           pip install --quiet pytest
-          pytest tests -q
+          set +e
+          pytest tests -q --tb=short 2>&1 | tee pytest.log
+          code=${PIPESTATUS[0]}
+          if [ "$code" -ne 0 ]; then
+            message=$(head -c 700 pytest.log | tr '\n' ' ' | tr '|' '/')
+            echo "::error title=pytest a échoué (code $code)::$message"
+          fi
+          exit $code
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
