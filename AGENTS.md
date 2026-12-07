@@ -26,6 +26,10 @@ doit d'en appliquer les principes à lui-même.
 
 ### Commits
 
+- Le titre de chaque commit débute par la nouvelle note de version, c'est-à-dire
+  le numéro de la version qui sera publiée (rubrique en cours du changelog) :
+  - v0.2.0 feat: ajoute le filtre par thème
+  - v0.2.0 fix: corrige la déduplication des urls
 - Style conventionnel, en français, en minuscules, une seule ligne :
   - feat: ajoute le filtre par thème
   - fix: corrige la déduplication des urls
