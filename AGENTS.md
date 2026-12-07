@@ -15,7 +15,9 @@ doit d'en appliquer les principes à lui-même.
 
 ### Code et contenu
 
-- Page servie < 50 Ko : budget testé en CI (tests/test_sobriete.py).
+- Pages servies < 50 Ko : les fichiers suivis (style.css, endpoint.php,
+  robots.txt) ont un budget testé en CI (tests/test_sobriete.py) ; le poids
+  de la page générée sera garanti par un futur test de rendu sur fixture.
 - Pas de framework JS, pas d'image, polices système. Le seul script toléré
   est le snippet Matomo cookieless.
 - Toute nouvelle dépendance se justifie en une phrase dans la description du
