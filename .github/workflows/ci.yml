@@ -27,6 +27,23 @@ jobs:
               - 'tests/**'
               - 'site/**'
               - 'CHANGELOG.md'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Diagnostic — batterie complète
+        run: |
+          {
+            echo "PYTHON: $(python --version 2>&1)"
+            pip install --quiet pytest
+            pytest tests -q --tb=long 2>&1
+            exit ${PIPESTATUS[0]}
+          } 2>&1 | tee diag.log
+          code=${PIPESTATUS[0]}
+          if [ "$code" -ne 0 ]; then
+            message=$(head -c 700 diag.log | tr '\n' ' ' | tr '|' '/')
+            echo "::error title=echec batterie (code $code)::$message"
+          fi
+          exit $code
 
   python:
     needs: changements
