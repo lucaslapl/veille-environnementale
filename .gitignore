@@ -1,10 +1,8 @@
 # Secrets et configuration locale
 .env
 
-# Pages publiées par le workflow (contenu généré, jamais committé),
-# sauf la page d'attente statique servie avant la première publication
+# Pages publiées par le workflow (contenu généré, jamais committé)
 site/www/*
-!site/www/index.html
 
 # Python
 __pycache__/
