@@ -12,6 +12,16 @@ production, puis fige la 1.0.0.
 - La CI installe ses outils Python via setup-python et pip au lieu d'uvx,
   qui échouait sur le runner GitHub.
 
+### Modifié
+
+- site/www/index.html n'est plus suivi par git (contenu généré) : les budgets
+  de poids de la CI portent désormais sur les fichiers suivis.
+
+### Sécurité
+
+- Le jeton de publication de l'endpoint est comparé en temps constant
+  (hash_equals) et ne vit qu'en variable d'environnement ; la CI le vérifie.
+
 ## [0.1.0] - 2026-12-07
 
 ### Ajouté
